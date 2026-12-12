@@ -45,7 +45,7 @@ REST API ЛР 3–9 и таблица прав ЛР 6; `LoanResponse` тольк
 ## 8. Особенности и долги
 
 - В истории git есть `target/library-1.0-SNAPSHOT.jar` (57 МБ) из прошлых лаб.
-- Документы варианта на Vue: `docs/lab8-vue/VUE_GUIDE.md`, `docs/lab9-vue/FRONTEND_DOCKER.md`; полного руководства и ответов именно для варианта на Vue нет — REST-часть в `docs/lab9/` верна.
+- Документы варианта на Vue: `docs/lab8-vue/VUE_GUIDE.md`, `docs/lab9-vue/12_ФРОНТЕНД_В_DOCKER.md`; полного руководства и ответов именно для варианта на Vue нет — REST-часть в `docs/lab9/` верна.
 - Токены в `sessionStorage`; напоминание о сроке при каждой полной загрузке SPA.
 - Нет компонентных тестов Vue.
 
@@ -66,4 +66,4 @@ REST API ЛР 3–9 и таблица прав ЛР 6; `LoanResponse` тольк
 
 ## 11. Документация
 
-`README.md`, `docs/lab9-vue/FRONTEND_DOCKER.md`, `docs/lab9-vue/LAB10_AGENT_HANDOFF.md`, `docs/lab8-vue/*`, `docs/lab3 … lab9/`.
+`README.md`, `docs/lab9-vue/12_ФРОНТЕНД_В_DOCKER.md`, `docs/lab9-vue/LAB10_AGENT_HANDOFF.md`, `docs/lab8-vue/*`, `docs/lab3 … lab9/`.

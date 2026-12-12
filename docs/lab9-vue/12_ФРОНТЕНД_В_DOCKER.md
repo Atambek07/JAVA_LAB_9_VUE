@@ -1,5 +1,7 @@
 # Фронтенд в Docker: Vue-приложение в nginx
 
+[← Оглавление](00_ОГЛАВЛЕНИЕ.md)
+
 Что добавляет вариант на Vue к ЛР 9 и как это объяснить на защите. Всё про сам бэкенд в Docker (образ, профили, `AppProperties`, Actuator, метрики, журналы, graceful shutdown) — в [`../lab9/LAB9_DEFENSE.md`](../lab9/LAB9_DEFENSE.md); про устройство Vue — в [`../lab8-vue/VUE_GUIDE.md`](../lab8-vue/VUE_GUIDE.md).
 
 ## Содержание
