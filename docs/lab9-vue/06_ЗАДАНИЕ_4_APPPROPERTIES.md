@@ -41,13 +41,35 @@ classDiagram
         Notifications notifications
         Web web
     }
-    class Jwt { String secret; Duration accessTtl; Duration refreshTtl }
-    class Admin { String username; String password }
-    class OpenLibrary { String baseUrl; Duration connectTimeout; Duration readTimeout; Duration cacheTtl; Duration batchTimeout; Duration retryDelay }
-    class Storage { Path dir }
-    class Reports { String overdueCron }
-    class Notifications { String dueSoonCron }
-    class Web { List~String~ allowedOrigins }
+    class Jwt {
+        String secret
+        Duration accessTtl
+        Duration refreshTtl
+    }
+    class Admin {
+        String username
+        String password
+    }
+    class OpenLibrary {
+        String baseUrl
+        Duration connectTimeout
+        Duration readTimeout
+        Duration cacheTtl
+        Duration batchTimeout
+        Duration retryDelay
+    }
+    class Storage {
+        Path dir
+    }
+    class Reports {
+        String overdueCron
+    }
+    class Notifications {
+        String dueSoonCron
+    }
+    class Web {
+        List~String~ allowedOrigins
+    }
     AppProperties --> Jwt
     AppProperties --> Admin
     AppProperties --> OpenLibrary

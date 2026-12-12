@@ -220,7 +220,7 @@ watch([title, author], () => {                     // любое изменен�
 watch(() => route.query, load, { immediate: true })   // адрес изменился — загрузить книги
 ```
 
-Цепочка: человек печатает → `v-model` меняет `title` → `watch` ставит таймер на 300 мс → таймер меняет адрес `?title=...` → второй `watch` видит новый адрес → `load()` запрашивает `GET /api/books/search?title=...` → `result.value = data` → Vue перерисовывает таблицу.
+Цепочка: человек печатает → `v-model` меняет `title` → `watch` ставит таймер на 300 мс → таймер меняет адрес `?title=...` → второй `watch` видит новый адрес → `load()` запрашивает `GET /api/books/catalog?title=...` → `result.value = data` → Vue перерисовывает таблицу.
 
 Почему параметры в адресе: ссылку можно скопировать, F5 и кнопка «Назад» работают, страница 2 помнит поиск.
 
@@ -357,7 +357,7 @@ export class ApiError extends Error {
 `api/library.js` — все эндпоинты одной таблицей: по нему видно, что интерфейс использует только существующий REST API:
 
 ```js
-searchBooks: ({ title, author, page }) => http.get(`/api/books/search?title=...&author=...&page=...&size=10&sort=title`),
+searchBooks: ({ title, author, page }) => http.get(`/api/books/catalog?title=...&author=...&page=...&size=10&sort=title`),
 issue: (cardNumber, isbn) => http.post('/api/loans', { cardNumber, isbn }),
 returnLoan: (id) => http.post(`/api/loans/${id}/return`),
 ```
@@ -508,7 +508,7 @@ Vue следит за данными (`ref`, `reactive`) и сам перери�
 `computed` — значение, которое вычисляется из других (список активных выдач из всех выдач). `watch` — действие при изменении (поменялся адрес — загрузить книги).
 
 **Как сделан поиск при вводе без HTMX?**
-`v-model` связывает поле с переменной, `watch` ждёт 300 мс тишины и записывает параметры в адрес, изменение адреса запускает запрос к `/api/books/search`.
+`v-model` связывает поле с переменной, `watch` ждёт 300 мс тишины и записывает параметры в адрес, изменение адреса запускает запрос к `/api/books/catalog`.
 
 **Зачем роутер?**
 Связывает адрес с компонентом-страницей без перезагрузки, даёт параметры пути (`:isbn`), страницу 404 и проверку доступа перед переходом.
