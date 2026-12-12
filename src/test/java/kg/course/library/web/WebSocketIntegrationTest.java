@@ -48,6 +48,8 @@ class WebSocketIntegrationTest {
         registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
         registry.add("spring.datasource.username", POSTGRES::getUsername);
         registry.add("spring.datasource.password", POSTGRES::getPassword);
+        // адрес «фронтенда» тестов задан явно: локальный .env (APP_WEB_ALLOWED_ORIGINS) не должен влиять на тест
+        registry.add("app.web.allowed-origins", () -> "http://localhost:5173");
     }
 
     @LocalServerPort
