@@ -62,7 +62,7 @@ public class DueSoonNotifier {
             sent++;
         }
         // брокер доставит только в открытые WebSocket-сессии; офлайн-читатель увидит напоминание
-        // при открытии страницы (PageModelAdvice.dueSoon)
+        // при открытии SPA (фронтенд сам находит в /api/me/loans выдачи со сроком в ближайшие 2 дня)
         log.info("Напоминания о сроке {}: попыток доставки {}", dueOn, sent);
         return sent;
     }
