@@ -1,4 +1,4 @@
-# ЛР 9 — Контейнеризация и эксплуатация: Docker, Compose, профили, Actuator, метрики, логи
+# ЛР 9 (вариант на Vue 3) — Контейнеризация и эксплуатация: Docker, Compose, профили, Actuator, метрики, логи
 
 **Курс Java** · Кыргызский государственный технический университет им. И. Раззакова
 
@@ -9,8 +9,16 @@
 ![Docker Compose](https://img.shields.io/badge/Docker%20Compose-ready-2496ED?logo=docker)
 ![Prometheus](https://img.shields.io/badge/Prometheus-v3.5-E6522C?logo=prometheus)
 ![Grafana](https://img.shields.io/badge/Grafana-12.1-F46800?logo=grafana)
-![Tests 335](https://img.shields.io/badge/tests-335%20passed-brightgreen)
-![Coverage 86.7%](https://img.shields.io/badge/coverage-86.7%25-brightgreen)
+![Vue 3](https://img.shields.io/badge/Vue-3.5-42B883?logo=vuedotjs)
+![nginx](https://img.shields.io/badge/nginx-1.29-009639?logo=nginx)
+![Tests](https://img.shields.io/badge/tests-303%20%2B%207%20passed-brightgreen)
+![Coverage 85.4%](https://img.shields.io/badge/coverage-85.4%25-brightgreen)
+
+> Это **вариант ЛР 9 на Vue 3**: бэкенд ЛР 9 (все задания методички) + интерфейс из ЛР 8 на Vue
+> ([`JAVA_LAB_8_VUE`](https://github.com/Atambek07/JAVA_LAB_8_VUE)) в отдельном контейнере nginx.
+> Версия с Thymeleaf — [`JAVA_LAB_9`](https://github.com/Atambek07/JAVA_LAB_9). Как устроен Vue —
+> [`docs/lab8-vue/VUE_GUIDE.md`](docs/lab8-vue/VUE_GUIDE.md), как фронтенд упакован в Docker —
+> [`docs/lab9-vue/FRONTEND_DOCKER.md`](docs/lab9-vue/FRONTEND_DOCKER.md).
 
 ## Содержание
 
@@ -42,16 +50,17 @@
 **«Библиотека»** — система учёта каталога книг, читателей и выдач: выдача и возврат с проверкой
 бизнес-правил (лимит по категории читателя, просрочки, свободные экземпляры), поиск, отчёты, обложки,
 сведения из Open Library, учётные записи с ролями. Работа — через **REST API** с JWT и через
-**веб-интерфейс** (Thymeleaf + HTMX, обновления по WebSocket). С ЛР 9 вся система запускается одной
-командой `docker compose up --build` вместе с PostgreSQL, Prometheus и Grafana.
+**веб-интерфейс** — SPA на Vue 3 (вход по JWT, обновления по WebSocket/STOMP). С ЛР 9 вся система
+запускается одной командой `docker compose up --build`: фронтенд (nginx), приложение, PostgreSQL,
+Prometheus и Grafana.
 
 **Цель ЛР 9** (из методички): научиться собирать образ Docker для Java-приложения; освоить запуск
 многокомпонентного приложения с помощью Docker Compose; научиться разделять конфигурацию по профилям и
 передавать секреты через переменные окружения; освоить средства мониторинга Spring Boot Actuator и
 Micrometer; научиться настраивать журналирование для эксплуатации.
 
-**Место в цепочке:** основано на ЛР 8 ([`JAVA_LAB_8`](https://github.com/Atambek07/JAVA_LAB_8)),
-следующая — ЛР 10 (итоговый проект: бронирование, штрафы, журнал действий, демонстрация).
+**Место в цепочке:** основано на ЛР 8 на Vue ([`JAVA_LAB_8_VUE`](https://github.com/Atambek07/JAVA_LAB_8_VUE))
+и бэкенде ЛР 9 ([`JAVA_LAB_9`](https://github.com/Atambek07/JAVA_LAB_9)), следующая — ЛР 10 на Vue (итоговый проект: бронирование, штрафы, журнал действий, демонстрация).
 
 ## Что нового в ЛР 9
 
@@ -66,6 +75,17 @@ Micrometer; научиться настраивать журналировани
 | 7. Журналирование | `X-Request-Id` (или UUID) → MDC, заголовок ответа, `requestId` в каждом ProblemDetail; одна строка на запрос (метод, путь, код, мс, requestId, пользователь); prod — JSON ECS; пароли, токены, `Authorization` не пишутся | `web/RequestIdFilter.java`, `web/ApiExceptionHandler.java` | `OperationsIntegrationTest` (6 тестов), `docker compose logs app` |
 | 8. Остановка | `server.shutdown=graceful`, 20 с; `stop_grace_period: 30s` | `application.properties`, `compose.yaml` | долгий batch-запрос + `docker compose stop app` → `HTTP 200` |
 | **Доп. задание** | `micrometer-registry-prometheus`; Prometheus (раз в 15 с) и Grafana с панелью: RPS, p95, доля 5xx, выдачи по категориям | `monitoring/`, `compose.yaml` | `http://localhost:9090/targets`, Grafana → «Библиотека — ЛР 9» |
+
+**Вариант на Vue — что добавлено к ЛР 9:**
+
+| Что | Сделано | Где | Как проверить |
+|---|---|---|---|
+| Образ фронтенда | многоэтапный: сборка SPA на `node:24-alpine` (`npm ci` раньше исходников — слой кэшируется), итог — `nginxinc/nginx-unprivileged:1.29-alpine` (не root, uid 101); **54,5 МБ** | `frontend/Dockerfile`, `frontend/.dockerignore` | `docker images library-lab9-vue-web`, `docker run --rm --entrypoint id library-lab9-vue-web` |
+| nginx | раздаёт SPA, маршруты SPA → `index.html`, прокси `/api/` и `/ws` (апгрейд WebSocket) на `app:8080`, кэш `/assets/` на год, gzip, тело до 3 МБ | `frontend/nginx.conf` | <http://localhost:8081/books>, F5 на `/loans` открывает страницу, а не 404 |
+| Compose | сервис `web` (порт `${WEB_PORT:-8081}`), старт после `app: service_healthy`, healthcheck; свой проект `library-lab9-vue` и имена образов — не пересекаются с ЛР 9 | `compose.yaml`, `.env.example` | `docker compose ps` → `web (healthy)` |
+| WebSocket за nginx | вход в STOMP по JWT в кадре CONNECT; разрешённые адреса страницы — `app.web.allowed-origins` в `AppProperties` (`APP_WEB_ALLOWED_ORIGINS`), без них приложение не стартует | `config/StompJwtAuthenticationInterceptor.java`, `config/WebSocketConfig.java`, `config/AppProperties.java` | `WebSocketIntegrationTest`, `AppPropertiesTest.emptyAllowedOrigins_*` |
+| Веб-интерфейс Thymeleaf | удалён вместе с его тестами; веб-цепочка безопасности stateless | `config/SecurityConfig.java` | — |
+| `LoanResponse` | + `title`, `readerName` | `web/LoanResponse.java` | `GET /api/loans` |
 
 Решения пользователя: образ на `21-jre-alpine` (Ubuntu-вариант `21-jre` сам весит 320 МБ — предел 300 МБ
 недостижим); `/actuator/**` — в API-цепочке JWT «как в методичке»; в prod Actuator на отдельном порту
@@ -97,9 +117,9 @@ Mockito / `@WebMvcTest` / `@DataJpaTest` / Testcontainers, JaCoCo ≥ 60 %; до
 просмотров без гонок; пессимистическая блокировка выдачи; обложки PNG/JPEG с миниатюрами в
 фоне; импорт каталога из CSV; ежедневный отчёт о просрочках и его безопасное скачивание.
 
-**ЛР 8 — веб-интерфейс:** страницы каталога, карточки, форм книги, выдач, «Мои книги» и
-отчётов; вход через форму; поиск и операции без перезагрузки (HTMX); обновление таблицы
-выдач и напоминания читателям в реальном времени (WebSocket/STOMP).
+**ЛР 8 — веб-интерфейс (вариант на Vue 3):** SPA с каталогом, карточкой, формами книги, выдачами,
+«Мои книги», отчётами, регистрацией и входом по JWT; поиск и операции без перезагрузки; обновление
+таблицы выдач и напоминания читателям в реальном времени (STOMP по JWT).
 
 **ЛР 9 — эксплуатация:** образ Docker и запуск всей системы через Compose (PostgreSQL, приложение,
 Prometheus, Grafana) с healthcheck и томами; профили dev/prod; типизированная проверяемая конфигурация
@@ -133,13 +153,12 @@ Prometheus, Grafana) с healthcheck и томами; профили dev/prod; т
 | `jacoco-maven-plugin` | 0.8.12 | покрытие, порог 60 % |
 | PostgreSQL (Docker) | 17 | база данных |
 | Open Library API | — | внешний сервис `https://openlibrary.org/isbn/{isbn}.json` |
-| `spring-boot-starter-thymeleaf` | Thymeleaf 3.1 | серверные HTML-шаблоны (ЛР 8) |
-| `thymeleaf-extras-springsecurity6` | 3.1.5.RELEASE | `sec:authorize`, `sec:authentication` в шаблонах |
-| `htmx.org` (WebJar) | 2.0.11 | частичное обновление страниц |
 | `spring-boot-starter-websocket` | 4.1.2 | WebSocket + STOMP, простой брокер |
 | `spring-security-messaging` | 7.1.2 | права на STOMP-сообщения (`@EnableWebSocketSecurity`) |
-| `@stomp/stompjs` (WebJar `stomp__stompjs`) | 7.3.0 | STOMP-клиент в браузере |
-| `webjars-locator-lite` | 1.1.5 | пути `/webjars/...` без номера версии |
+
+**Фронтенд** (`frontend/`): Vue 3.5, Vue Router 5.7, Pinia 4.1, @stomp/stompjs 7.5, Vite 8.4, Vitest 5.1,
+шрифты Unbounded и Golos Text (@fontsource); в Docker — `node:24-alpine` (сборка) и
+`nginxinc/nginx-unprivileged:1.29-alpine` (раздача). Подробно — `docs/lab8-vue/VUE_GUIDE.md`, раздел 2.
 | `spring-boot-starter-actuator` (ЛР 9) | 4.1.2 | health, info, metrics, probes |
 | `micrometer-registry-prometheus` (ЛР 9) | Micrometer 1.17.2 | `/actuator/prometheus` |
 | Hibernate Validator | 9.1.5.Final | ограничения `AppProperties` (`@DurationMin`, `@URL`) |
@@ -153,14 +172,16 @@ Prometheus, Grafana) с healthcheck и томами; профили dev/prod; т
 
 ```mermaid
 flowchart LR
-    user[Браузер / curl] -->|:8080| RID
+    browser[Браузер] -->|:8081| WEBC[контейнер web: nginx<br/>SPA на Vue]
+    WEBC -->|/api, /ws| RID
+    user[curl] -->|:8080| RID
     subgraph app["контейнер app (prod, uid 10001)"]
         RID[RequestIdFilter<br/>X-Request-Id → MDC,<br/>строка журнала] --> SEC
         subgraph SEC[Spring Security]
             API["API-цепочка @Order(1)<br/>/api/**, /actuator/**: JWT"]
-            WEB["веб-цепочка @Order(2)<br/>formLogin, сессия, CSRF"]
+            WEB["цепочка @Order(2)<br/>/ws, /error: stateless, без CSRF"]
         end
-        SEC --> CTRL[web: REST- и Page-контроллеры, @Valid]
+        SEC --> CTRL[web: REST-контроллеры, @Valid]
         CTRL --> SVC[service: LibraryService, LoanMetrics,<br/>BookDetailsService, CoverService …]
         SVC --> REPO[repository: Spring Data JPA, JdbcClient]
         SVC --> OLC[OpenLibraryClient<br/>кэш, повторы, Timer]
@@ -176,11 +197,11 @@ flowchart LR
 ```
 
 **Путь запроса:** `RequestIdFilter` (идентификатор, таймер) → Spring Security (API-цепочка с JWT для
-`/api/**` и `/actuator/**`, веб-цепочка с формой входа и CSRF для страниц; фильтр `rememberUser()`
+`/api/**` и `/actuator/**`, stateless-цепочка для `/ws` — пользователь WebSocket проверяется по JWT в кадре STOMP CONNECT; фильтр `rememberUser()`
 запоминает имя для журнала) → контроллер → валидация `@Valid` → сервис (`@PreAuthorize`, транзакция,
 блокировка строки книги при выдаче, метрики после фиксации) → репозиторий → PostgreSQL / Open Library
-через кэш и повторы / файлы → ответ; ошибка → `ApiExceptionHandler` → ProblemDetail с `requestId` (API)
-или HTML-страница (веб) → строка журнала «метод путь код мс requestId user».
+через кэш и повторы / файлы → ответ; ошибка → `ApiExceptionHandler` → ProblemDetail с `requestId`
+→ строка журнала «метод путь код мс requestId user».
 
 | Пакет | Назначение |
 |---|---|
@@ -189,7 +210,8 @@ flowchart LR
 | `kg.course.library.entity` | JPA-сущности: `Book`, `Author`, `Reader`, `Loan`, `Person`, `User`, `Role`, `RefreshToken` |
 | `kg.course.library.repository` | Spring Data репозитории, `Specification`, `ReportRepository` (`JdbcClient`) |
 | `kg.course.library.service` | JWT и вход (ЛР 6), Open Library, файлы, отчёты (ЛР 7), события и напоминания (ЛР 8), `LoanMetrics`, `OpenLibraryHealthIndicator` (ЛР 9) |
-| `kg.course.library.web` | REST- и Page-контроллеры, DTO, `ApiExceptionHandler`, `RequestIdFilter` (ЛР 9) |
+| `kg.course.library.web` | REST-контроллеры, DTO, `ApiExceptionHandler`, `RequestIdFilter` (ЛР 9) |
+| `frontend/` | SPA на Vue 3: `src/views` (страницы), `src/stores` (вход, уведомления, WebSocket), `src/api`, `Dockerfile`, `nginx.conf` |
 
 ## Структура проекта
 
@@ -327,8 +349,8 @@ storage/
 **1. Клонировать**
 
 ```bash
-git clone git@github.com:Atambek07/JAVA_LAB_9.git
-cd JAVA_LAB_9
+git clone git@github.com:Atambek07/JAVA_LAB_9_VUE.git
+cd JAVA_LAB_9_VUE
 ```
 
 **2. Файл `.env`** (в git не попадает)
@@ -349,16 +371,19 @@ docker compose up --build -d
 Ожидается (первая сборка ≈ 3–4 минуты, дальше — секунды):
 
 ```
- Container library-lab9-db-1 Healthy
- Container library-lab9-app-1 Started
- Container library-lab9-prometheus-1 Started
- Container library-lab9-grafana-1 Started
+ Container library-lab9-vue-db-1 Healthy
+ Container library-lab9-vue-app-1 Healthy
+ Container library-lab9-vue-web-1 Started
+ Container library-lab9-vue-prometheus-1 Started
+ Container library-lab9-vue-grafana-1 Started
 ```
 
 **4. Проверить, что всё поднялось**
 
 ```bash
-docker compose ps                     # app и db — (healthy)
+docker compose ps                     # db, app, web — (healthy)
+curl -s -o /dev/null -w '%{http_code}\n' localhost:8081/books          # 200 — SPA через nginx
+curl -s 'localhost:8081/api/books?size=1' | jq .totalElements          # 4 — API через nginx
 curl -s 'localhost:8080/api/books?size=1' | jq .totalElements          # 4
 curl -s -o /dev/null -w '%{http_code}\n' localhost:8080/api/readers     # 401 (без токена)
 curl -sI localhost:8080/api/books | grep X-Request-Id                   # X-Request-Id: <uuid>
@@ -377,10 +402,17 @@ export JAVA_HOME=/path/to/jdk-21
 В IntelliJ IDEA: открыть `library/`, Run → `LibraryApplication`; переменные берутся из `.env`
 (или Run Configuration → Environment variables).
 
+Фронтенд при разработке — сервер Vite с горячей перезагрузкой (прокси на `:8080`):
+
+```bash
+cd frontend && npm ci && npm run dev      # http://localhost:5173
+```
+
 **6. Тесты**
 
 ```bash
-./mvnw clean verify     # 335 тестов, JaCoCo; нужен запущенный Docker (Testcontainers)
+./mvnw clean verify     # 303 теста, JaCoCo; нужен запущенный Docker (Testcontainers)
+cd frontend && npm test # 7 тестов фронтенда (Vitest)
 ```
 
 **7. Остановка**
@@ -428,14 +460,15 @@ Actuator на 9091 с `prometheus`. Профиль prod предназначен
 
 | Что | Адрес |
 |---|---|
-| Веб-интерфейс | <http://localhost:8080/books> (вход — <http://localhost:8080/login>) |
+| Веб-интерфейс (SPA в nginx) | <http://localhost:8081> (`WEB_PORT`): `/books`, `/login`, `/register`, `/loans`, `/me/loans`, `/reports` |
+| Веб-интерфейс при разработке | <http://localhost:5173> (`npm run dev`) |
 | REST API | `http://localhost:8080/api/...` |
 | Swagger UI / OpenAPI (только dev) | <http://localhost:8080/swagger-ui.html>, <http://localhost:8080/v3/api-docs> |
 | Actuator (prod, внутри сети Compose) | `docker compose exec -T app wget -qO- localhost:9091/actuator/health` (`/health/liveness`, `/health/readiness`, `/info`, `/metrics`, `/prometheus`) |
 | Actuator (dev) | <http://localhost:8080/actuator/health> |
 | Prometheus | <http://localhost:9090> (цели — `/targets`) |
 | Grafana | <http://localhost:3000> → Dashboards → Библиотека → «Библиотека — ЛР 9» |
-| WebSocket (STOMP) | `ws://localhost:8080/ws`: `/topic/loans`, `/user/queue/notifications` |
+| WebSocket (STOMP) | `ws://localhost:8081/ws` (через nginx) → `app:8080/ws`: `/topic/loans`, `/user/queue/notifications`; вход — JWT в кадре CONNECT |
 | Обложка книги | `http://localhost:8080/api/books/{isbn}/cover` (`?size=small`) |
 | Внешний сервис | `https://openlibrary.org/isbn/{isbn}.json` |
 
@@ -473,15 +506,16 @@ curl localhost:8080/api/readers -H "Authorization: Bearer $TOKEN"
 docker compose exec -T app wget -qO- --header "Authorization: Bearer $TOKEN" localhost:9091/actuator/info
 ```
 
-**Веб-страницы.** Без входа защищённая страница перенаправляет на `/login`, без прав — страница 403.
+**Страницы SPA.** Без входа защищённая страница открывает `/login` и после входа возвращает обратно, без
+прав — страница 403; недоступные кнопки не выводятся. Это удобство — права проверяет сервер (таблица выше).
 
 | Страница | Аноним | READER | LIBRARIAN | ADMIN |
 |---|:-:|:-:|:-:|:-:|
-| `/login`, `/books`, `/books/{isbn}` | ✅ | ✅ | ✅ | ✅ |
+| `/login`, `/register`, `/books`, `/books/{isbn}` | ✅ | ✅ | ✅ | ✅ |
 | `/books/new`, `/books/{isbn}/edit`, удаление | → вход | 403 | ✅ | ✅ |
 | `/loans`, `/reports` | → вход | 403 | ✅ | ✅ |
 | `/me/loans` | → вход | ✅ | 403 | 403 |
-| `/ws`: `/topic/loans` / `/user/queue/notifications` | → вход | — / ✅ | ✅ / — | ✅ / — |
+| STOMP `/topic/loans` / `/user/queue/notifications` | нет CONNECT без JWT | — / ✅ | ✅ / — | ✅ / — |
 
 ## API
 
@@ -638,14 +672,16 @@ docker compose exec -T app wget -qO- localhost:9091/actuator/prometheus | grep '
 | `LibraryApiIntegrationTest` | `@SpringBootTest` + Testcontainers | 24 | сценарии REST ЛР 3–5 |
 | `EntitiesValidationTest` | unit | 20 | инварианты сущностей |
 | `LibraryLab2Test`, `LibraryTest` | unit | 13 | классы ЛР 1–2 |
-| `WebPagesIntegrationTest` | `@SpringBootTest` + MockMvc + Testcontainers | 24 | каталог, HTMX-фрагменты, формы, PRG, конфликт версий, выдачи, «Мои книги», отчёты, напоминание при загрузке |
-| `WebSecurityIntegrationTest` | `@SpringBootTest(RANDOM_PORT)` | 9 | вход через форму, сессия, CSRF, меню по ролям, страницы 403/404, API без сессии |
 | `WebSocketIntegrationTest` | `@SpringBootTest(RANDOM_PORT)` + STOMP-клиент | 4 | `/topic/loans` после фиксации, читателю тема закрыта, личная очередь только владельцу, `/ws` без входа |
 | `DueSoonNotifierTest` | unit + Mockito | 1 | напоминание только читателю с учётной записью |
 | `JwtRolesConverterTest`, `AdminInitializerTest` | unit | 1 + 3 | роли в JWT, администратор при старте |
-| **Итого** | | **335** | |
+| **Итого (бэкенд)** | | **303** | |
 
-Покрытие (JaCoCo): строки **86,7 %**, инструкции 86,5 %, ветви 73,9 %; порог — 60 % по инструкциям и
+Тесты страниц Thymeleaf (`WebPagesIntegrationTest`, `WebSecurityIntegrationTest`) удалены вместе со страницами;
+`WebSocketIntegrationTest` (6) проверяет вход по JWT, отказ без токена, с поддельным токеном и с чужого Origin;
+`AppPropertiesTest` (+1) — без `APP_WEB_ALLOWED_ORIGINS` приложение не стартует. Фронтенд: `cd frontend && npm test` — 7 тестов.
+
+Покрытие (JaCoCo): строки **85,4 %**, инструкции 85,1 %, ветви 72,8 %; порог — 60 % по инструкциям и
 ветвям. Отчёт: `target/site/jacoco/index.html`. Open Library в тестах не вызывается
 (`MockRestServiceServer`, `@MockitoBean`); в surefire заданы тестовые `JWT_SECRET`, `ADMIN_*`, `DB_PASSWORD`.
 
@@ -680,9 +716,12 @@ docker compose exec -T app wget -qO- localhost:9091/actuator/prometheus | grep '
    через секунду `docker compose stop app` → curl получает `200` примерно через 5 с; в журнале
    `Commencing graceful shutdown` раньше строки запроса, `Graceful shutdown complete` — после. Вернуть
    `.env`.
-9. **Доп. задание.** <http://localhost:9090/targets> → `library … UP`; Grafana <http://localhost:3000> →
+9. **Фронтенд в Docker.** <http://localhost:8081> — SPA из контейнера `web`; F5 на `/loans` открывает
+   страницу (fallback nginx); `docker images library-lab9-vue-web` → ≈ 55 МБ; `docker run --rm --entrypoint id
+   library-lab9-vue-web` → `uid=101(nginx)`; в шапке зелёная точка — WebSocket через nginx работает.
+10. **Доп. задание.** <http://localhost:9090/targets> → `library … UP`; Grafana <http://localhost:3000> →
    «Библиотека — ЛР 9»: 4 графика (RPS, p95, 5xx, выдачи по категориям).
-10. **Итог:** `./mvnw clean verify` → 335 тестов, BUILD SUCCESS.
+11. **Итог:** `./mvnw clean verify` → 303 теста, BUILD SUCCESS; `cd frontend && npm test` → 7 passed.
 
 ## Решение проблем
 
@@ -712,6 +751,9 @@ docker compose exec -T app wget -qO- localhost:9091/actuator/prometheus | grep '
 | [`docs/lab9/LAB9_DEFENSE.md`](docs/lab9/LAB9_DEFENSE.md) | **как защитить ЛР 9**: теория с нуля, как работает каждое задание по шагам, план показа, вопросы преподавателя с ответами |
 | [`docs/lab9/LAB9_COMPLETE_GUIDE.md`](docs/lab9/LAB9_COMPLETE_GUIDE.md) | полное руководство ЛР 9: по главе на задание, решения, замеры, тесты |
 | [`docs/lab9/API_EXAMPLES.md`](docs/lab9/API_EXAMPLES.md) | все эндпоинты, Actuator, журнал и веб-страницы с реальными ответами |
+| [`docs/lab9-vue/FRONTEND_DOCKER.md`](docs/lab9-vue/FRONTEND_DOCKER.md) | **фронтенд в Docker**: образ Node → nginx, конфиг nginx построчно, WebSocket за прокси, вопросы на защите |
+| [`docs/lab9-vue/LAB10_AGENT_HANDOFF.md`](docs/lab9-vue/LAB10_AGENT_HANDOFF.md) | передача варианта на Vue в ЛР 10 |
+| [`docs/lab8-vue/VUE_GUIDE.md`](docs/lab8-vue/VUE_GUIDE.md) | Vue с нуля на этом проекте: компоненты, реактивность, роутер, Pinia, JWT, STOMP |
 | [`docs/lab9/LAB9_ANSWERS.md`](docs/lab9/LAB9_ANSWERS.md) | ответы на контрольные вопросы ЛР 9 |
 | [`docs/lab9/LAB10_AGENT_HANDOFF.md`](docs/lab9/LAB10_AGENT_HANDOFF.md) | передача проекта в ЛР 10 |
 | [`docs/lab8/LAB8_COMPLETE_GUIDE.md`](docs/lab8/LAB8_COMPLETE_GUIDE.md) | полное руководство ЛР 8: по главе на задание, решения, тесты |
@@ -748,7 +790,9 @@ docker compose exec -T app wget -qO- localhost:9091/actuator/prometheus | grep '
 | 6 | Spring Security и JWT | [`JAVA_LAB_6`](https://github.com/Atambek07/JAVA_LAB_6) |
 | 7 | Внешние сервисы, многопоточность, файлы, фоновые задачи | [`JAVA_LAB_7`](https://github.com/Atambek07/JAVA_LAB_7) |
 | 8 | Веб-интерфейс Thymeleaf + HTMX, WebSocket | [`JAVA_LAB_8`](https://github.com/Atambek07/JAVA_LAB_8) |
-| **9** | **Docker, Compose, профили, Actuator, метрики, журналирование** | [`JAVA_LAB_9`](https://github.com/Atambek07/JAVA_LAB_9) |
+| 8 (Vue) | Веб-интерфейс SPA на Vue 3, JWT, STOMP по JWT | [`JAVA_LAB_8_VUE`](https://github.com/Atambek07/JAVA_LAB_8_VUE) |
+| 9 | Docker, Compose, профили, Actuator, метрики, журналирование | [`JAVA_LAB_9`](https://github.com/Atambek07/JAVA_LAB_9) |
+| **9 (Vue)** | **То же + фронтенд Vue в nginx-контейнере** | [`JAVA_LAB_9_VUE`](https://github.com/Atambek07/JAVA_LAB_9_VUE) |
 
 ## Автор
 
