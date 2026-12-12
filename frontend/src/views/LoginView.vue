@@ -41,7 +41,7 @@ async function submit() {
 
     <form class="auth-form" @submit.prevent="submit" novalidate>
       <h1>Вход</h1>
-      <p class="lead">Читатели видят свои книги и сроки, библиотекари выдают и принимают книги.</p>
+      <p class="lead">Читатели видят свои книги и сроки, библиотекари выдают и принимают книги</p>
 
       <div v-if="error" class="alert error" role="alert">{{ error }}</div>
 
@@ -64,22 +64,24 @@ async function submit() {
 .auth {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
-  min-height: calc(100vh - 68px);
+  min-height: calc(100vh - var(--header-h));
 }
+/* яркое место экрана: полка с корешками; всё остальное — спокойное */
 .auth-art {
   background: var(--ink);
   color: #fff;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 4rem 3rem 0;
+  padding: 64px 48px 0;
   overflow: hidden;
 }
 .auth-quote {
   font-family: var(--font-display);
-  font-size: clamp(2rem, 4.2vw, 3.4rem);
-  font-weight: 600;
+  font-size: clamp(32px, 4.2vw, 56px);
+  font-weight: 500;
   line-height: 1.05;
+  letter-spacing: -0.03em;
   max-width: 12ch;
 }
 .auth-shelf {
@@ -87,13 +89,13 @@ async function submit() {
   align-items: end;
   gap: 6px;
   height: 46%;
-  border-bottom: 10px solid #8a5a1e;
+  border-bottom: 12px solid #8a5a1e;
 }
 .auth-shelf i {
   flex: 1;
   border-radius: 3px 3px 0 0;
   background: #e9d8a6;
-  box-shadow: inset -4px 0 0 rgba(0, 0, 0, 0.18);
+  box-shadow: inset -4px 0 0 rgba(0, 0, 0, 0.18), inset 0 12px 0 -8px rgba(255, 255, 255, 0.12);
 }
 .auth-shelf i.c1 { background: #2e7d5b; }
 .auth-shelf i.c2 { background: #c8342b; }
@@ -104,16 +106,17 @@ async function submit() {
 .auth-form {
   align-self: center;
   justify-self: center;
-  width: min(400px, 100% - 3rem);
+  width: min(400px, 100% - 48px);
   display: grid;
-  gap: 1.1rem;
-  padding: 3rem 0;
+  gap: 20px;
+  padding: 48px 0;
 }
-.auth-form .btn { justify-content: center; padding: 0.8rem; }
+.auth-form .lead { margin-top: -8px; }
+.auth-form .btn { min-height: 44px; }
 
 @media (max-width: 820px) {
   .auth { grid-template-columns: 1fr; }
-  .auth-art { padding: 2rem 1.5rem 0; min-height: 220px; }
-  .auth-shelf { height: 90px; }
+  .auth-art { padding: 32px 24px 0; min-height: 220px; }
+  .auth-shelf { height: 88px; }
 }
 </style>

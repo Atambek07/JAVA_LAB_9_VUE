@@ -38,7 +38,7 @@ async function submit() {
   try {
     const account = await api.register({ ...form, fullName: form.fullName.trim() })
     await auth.login(form.username, form.password)
-    notices.push(`Готово! Ваш читательский билет ${account.cardNumber}`, 'success', 10000)
+    notices.push(`Читательский билет ${account.cardNumber} создан`, 'success', 10000)
     router.replace('/books')
   } catch (e) {
     errors.value = e.fieldErrors ?? {}
@@ -54,7 +54,7 @@ async function submit() {
   <div class="page narrow">
     <form class="panel register" @submit.prevent="submit" novalidate>
       <h1>Читательский билет</h1>
-      <p class="lead">После регистрации вы сразу войдёте и сможете смотреть свои книги и сроки возврата.</p>
+      <p class="lead">После регистрации вы сразу войдёте и увидите свои книги и сроки возврата</p>
 
       <div v-if="error" class="alert error" role="alert">{{ error }}</div>
 
@@ -91,21 +91,27 @@ async function submit() {
 </template>
 
 <style scoped>
-.narrow { width: min(560px, 100% - 2.5rem); }
-.register { display: grid; gap: 1.1rem; }
-.categories { border: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
-.categories legend { font-weight: 500; font-size: 0.9rem; margin-bottom: 0.35rem; }
+.narrow { width: min(560px, 100% - 48px); }
+.register { display: grid; gap: 20px; }
+.register .lead { margin-top: -8px; }
+.categories { border: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.categories legend { font-weight: 500; font-size: 14px; margin-bottom: 8px; }
 .category {
+  position: relative;
   display: grid;
-  gap: 0.15rem;
-  padding: 0.8rem;
-  border: 1.5px solid var(--line);
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-s);
   cursor: pointer;
+  transition: background-color var(--fast) var(--ease), border-color var(--fast) var(--ease);
 }
+.category:hover { background: var(--paper); }
 .category input { position: absolute; opacity: 0; }
-.category small { color: var(--ink-soft); font-size: 0.78rem; }
-.category.chosen { border-color: var(--ink); background: var(--shelf); }
-.category:focus-within { outline: 3px solid var(--brass); outline-offset: 2px; }
+.category strong { font-weight: 500; font-size: 14px; }
+.category small { color: var(--ink-muted); font-size: 12px; }
+.category.chosen { border-color: var(--ink); background: var(--raised); }
+.category:focus-within { outline: 2px solid var(--brass); outline-offset: 2px; }
+.register .btn { min-height: 44px; }
 @media (max-width: 520px) { .categories { grid-template-columns: 1fr; } }
 </style>

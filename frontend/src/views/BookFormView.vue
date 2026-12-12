@@ -116,11 +116,12 @@ async function save() {
 </template>
 
 <style scoped>
-.narrow { width: min(640px, 100% - 2.5rem); }
-.back { display: inline-block; margin-bottom: 1.5rem; color: var(--ink-soft); text-decoration: none; }
-.back::before { content: '‹ '; }
-h1 { margin-bottom: 1.5rem; }
-.book-form { display: grid; gap: 1.2rem; }
-.row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-.form-actions { display: flex; gap: 0.6rem; padding-top: 0.5rem; }
+.narrow { width: min(640px, 100% - 48px); }
+.back { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 24px; color: var(--ink-muted); text-decoration: none; font-size: 14px; transition: color var(--fast) var(--ease); }
+.back::before { content: '‹'; font-size: 18px; line-height: 1; }
+.back:hover { color: var(--ink); }
+h1 { margin-bottom: 24px; }
+.book-form { display: grid; gap: 20px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-actions { display: flex; gap: 8px; padding-top: 4px; }
 </style>

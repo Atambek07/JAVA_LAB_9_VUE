@@ -30,7 +30,9 @@ const src = computed(() => api.coverUrl(props.isbn, props.size === 'thumb'))
 </template>
 
 <style scoped>
-.cover { flex: none; border-radius: 3px 6px 6px 3px; overflow: hidden; box-shadow: var(--shadow); background: var(--shelf); }
+.cover { flex: none; border-radius: 3px 6px 6px 3px; overflow: hidden; background: var(--raised); box-shadow: 0 1px 2px rgba(17, 24, 39, 0.12); }
+/* большая обложка «толще» — глубже тень, как у предмета на столе */
+.cover.large { box-shadow: 0 2px 4px rgba(17, 24, 39, 0.08), 0 24px 48px -16px rgba(17, 24, 39, 0.35); }
 .cover.thumb { width: 38px; height: 54px; }
 .cover.large { width: min(260px, 70vw); aspect-ratio: 2 / 3; }
 .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -57,5 +59,5 @@ const src = computed(() => api.coverUrl(props.isbn, props.size === 'thumb'))
 }
 .thumb .spine-title { font-size: 0.42rem; }
 .thumb .spine-band { height: 2px; }
-.large .spine-title { font-size: 1.15rem; letter-spacing: 0.02em; }
+.large .spine-title { font-size: 18px; letter-spacing: 0.01em; }
 </style>

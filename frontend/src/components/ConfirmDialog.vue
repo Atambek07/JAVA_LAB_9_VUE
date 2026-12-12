@@ -35,13 +35,20 @@ defineExpose({ ask })
 
 <style scoped>
 .confirm {
-  border: none;
-  border-radius: var(--radius-m);
-  padding: 1.5rem;
-  max-width: 420px;
-  box-shadow: 0 24px 60px -20px rgba(27, 42, 74, 0.5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  padding: 24px;
+  width: min(420px, calc(100vw - 32px));
+  box-shadow: 0 24px 60px -20px rgba(17, 24, 39, 0.35);
+  color: var(--ink);
 }
-.confirm::backdrop { background: rgba(27, 42, 74, 0.45); }
-.confirm p { font-size: 1.05rem; margin-bottom: 1.25rem; }
-.confirm-actions { display: flex; justify-content: flex-end; gap: 0.6rem; }
+.confirm::backdrop { background: rgba(17, 24, 39, 0.32); }
+.confirm p { font-size: 16px; margin-bottom: 24px; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* «материализуется»: масштаб и прозрачность вместе, фон затемняется — модальное действие */
+.confirm[open] { animation: confirm-in var(--medium) var(--ease); }
+.confirm[open]::backdrop { animation: backdrop-in var(--medium) var(--ease); }
+@keyframes confirm-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes backdrop-in { from { opacity: 0; } to { opacity: 1; } }
 </style>

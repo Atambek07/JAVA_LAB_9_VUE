@@ -84,7 +84,7 @@ const searching = computed(() => Boolean(route.query.title || route.query.author
     <div class="page-head">
       <div>
         <h1>Каталог</h1>
-        <p class="lead">Ищите по названию или автору — список обновляется по мере ввода.</p>
+        <p class="lead">Ищите по названию или автору — список обновляется по мере ввода</p>
       </div>
       <RouterLink v-if="auth.isStaff" class="btn" to="/books/new">Добавить книгу</RouterLink>
     </div>
@@ -108,7 +108,7 @@ const searching = computed(() => Boolean(route.query.title || route.query.author
 
     <div v-else-if="result && result.content.length === 0" class="empty">
       <h3>Ничего не нашлось</h3>
-      <p>Проверьте написание или поищите только по автору.</p>
+      <p>Проверьте написание или поищите только по автору</p>
     </div>
 
     <div v-else-if="result" class="table-wrap" :class="{ dim: loading }">
@@ -160,20 +160,22 @@ const searching = computed(() => Boolean(route.query.title || route.query.author
   display: grid;
   grid-template-columns: 1.4fr 1fr auto;
   align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1.75rem;
-  padding: 0.75rem;
-  background: var(--shelf);
+  gap: 8px;
+  margin-bottom: 32px;
+  padding: 8px;
+  background: var(--raised);
   border-radius: var(--radius-m);
 }
-.search .input { border-color: transparent; }
-.search-count { padding: 0 0.75rem; color: var(--ink-soft); font-size: 0.9rem; white-space: nowrap; }
-.book-cell { display: flex; align-items: center; gap: 0.9rem; }
-.book-title { font-weight: 600; text-decoration: none; }
+.search .input { border-color: transparent; box-shadow: var(--shadow-s); }
+.search .input:focus { border-color: var(--brass); }
+.search-count { padding: 0 12px; color: var(--ink-muted); font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.book-cell { display: flex; align-items: center; gap: 16px; }
+.book-title { font-weight: 500; text-decoration: none; }
 .book-title:hover { text-decoration: underline; text-decoration-color: var(--brass); text-underline-offset: 3px; }
-.book-cell small { display: block; }
-.dim { opacity: 0.6; transition: opacity 0.2s; }
+.book-cell small { display: block; margin-top: 4px; }
+.dim { opacity: 0.6; transition: opacity var(--medium) var(--ease); }
 @media (max-width: 720px) {
   .search { grid-template-columns: 1fr; }
+  .search-count { padding: 4px 8px 0; }
 }
 </style>

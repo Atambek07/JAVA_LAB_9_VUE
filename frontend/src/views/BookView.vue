@@ -84,7 +84,7 @@ async function remove() {
           </template>
         </dl>
         <p v-if="detailsState === 'loading'" class="muted">Запрашиваем сведения в Open Library…</p>
-        <p v-else-if="detailsState === 'none'" class="muted">В Open Library сведений об этой книге нет.</p>
+        <p v-else-if="detailsState === 'none'" class="muted">В Open Library сведений об этой книге нет</p>
 
         <div v-if="auth.isStaff" class="book-actions">
           <RouterLink class="btn" :to="`/books/${book.isbn}/edit`">Изменить</RouterLink>
@@ -98,15 +98,15 @@ async function remove() {
 </template>
 
 <style scoped>
-.back { display: inline-block; margin-bottom: 1.5rem; color: var(--ink-soft); text-decoration: none; }
-.back::before { content: '‹ '; }
+.back { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 24px; color: var(--ink-muted); text-decoration: none; font-size: 14px; transition: color var(--fast) var(--ease); }
+.back::before { content: '‹'; font-size: 18px; line-height: 1; }
 .back:hover { color: var(--ink); }
-.alert { margin-bottom: 1.5rem; }
-.book { display: grid; grid-template-columns: auto 1fr; gap: 3rem; align-items: start; }
-.authors { font-size: 1.15rem; color: var(--ink-soft); margin: 0.6rem 0 2rem; }
-.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1.25rem 2rem; margin: 0 0 1.5rem; }
-.facts dt { font-size: 0.8rem; color: var(--ink-soft); }
-.facts dd { margin: 0.2rem 0 0; font-weight: 500; }
-.book-actions { display: flex; gap: 0.6rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
-@media (max-width: 720px) { .book { grid-template-columns: 1fr; gap: 1.5rem; } }
+.alert { margin-bottom: 24px; }
+.book { display: grid; grid-template-columns: auto 1fr; gap: 48px; align-items: start; }
+.authors { font-size: 17px; color: var(--ink-soft); margin: 12px 0 32px; }
+.facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px 32px; margin: 0 0 24px; }
+.facts dt { font-size: 13px; color: var(--ink-muted); }
+.facts dd { margin: 4px 0 0; font-weight: 500; font-variant-numeric: tabular-nums; }
+.book-actions { display: flex; gap: 8px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+@media (max-width: 720px) { .book { grid-template-columns: 1fr; gap: 24px; } }
 </style>

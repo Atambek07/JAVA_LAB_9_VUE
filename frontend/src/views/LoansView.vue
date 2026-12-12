@@ -73,9 +73,9 @@ async function giveBack(loan) {
     <div class="page-head">
       <div>
         <h1>Выдачи</h1>
-        <p class="lead">Таблица обновляется сама, когда книгу выдаёт или принимает другой библиотекарь.</p>
+        <p class="lead">Таблица обновляется сама, когда книгу выдаёт или принимает другой библиотекарь</p>
       </div>
-      <span class="live-badge" :class="realtime.status">{{ realtime.status === 'online' ? 'Обновляется в реальном времени' : 'Подключаемся…' }}</span>
+      <span class="live-badge" :class="realtime.status"><i aria-hidden="true"></i>{{ realtime.status === 'online' ? 'В реальном времени' : 'Подключаемся…' }}</span>
     </div>
 
     <div class="desk">
@@ -98,7 +98,7 @@ async function giveBack(loan) {
 
       <section>
         <h2 class="table-title">На руках: {{ loans.length }}</h2>
-        <div v-if="loans.length === 0" class="empty"><h3>Все книги на полках</h3><p>Выдайте книгу через форму слева.</p></div>
+        <div v-if="loans.length === 0" class="empty"><h3>Все книги на полках</h3><p>Выдайте книгу через форму слева</p></div>
         <div v-else class="table-wrap">
           <table class="shelf">
             <thead>
@@ -107,7 +107,7 @@ async function giveBack(loan) {
             <TransitionGroup tag="tbody" name="row">
               <tr v-for="loan in loans" :key="loan.id" :class="{ arrived: arrived.has(loan.id) }">
                 <td><RouterLink :to="`/books/${loan.isbn}`">{{ loan.title }}</RouterLink></td>
-                <td>{{ loan.readerName }} <small class="muted">{{ loan.cardNumber }}</small></td>
+                <td>{{ loan.readerName }}<small class="muted card">{{ loan.cardNumber }}</small></td>
                 <td class="due">
                   {{ formatDate(loan.dueOn) }}
                   <span v-if="loan.overdue" class="stamp">ПРОСРОЧЕНО</span>
@@ -123,12 +123,16 @@ async function giveBack(loan) {
 </template>
 
 <style scoped>
-.desk { display: grid; grid-template-columns: 320px 1fr; gap: 2rem; align-items: start; }
-.issue { display: grid; gap: 1rem; position: sticky; top: 92px; }
-.table-title { margin-bottom: 1rem; }
-.live-badge { font-size: 0.85rem; padding: 0.35rem 0.8rem; border-radius: 999px; background: var(--shelf); color: var(--ink-soft); }
-.live-badge.online { background: var(--spine-tint); color: var(--spine); }
-.due { white-space: nowrap; }
-.stamp { margin-left: 0.5rem; }
+.desk { display: grid; grid-template-columns: 320px 1fr; gap: 32px; align-items: start; }
+.issue { display: grid; gap: 16px; position: sticky; top: calc(var(--header-h) + 24px); }
+.issue .btn { min-height: 44px; }
+.table-title { margin-bottom: 16px; font-variant-numeric: tabular-nums; }
+/* живой статус: точка и тихий текст, без пилюли */
+.live-badge { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-muted); }
+.live-badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--brass); }
+.live-badge.online i { background: var(--spine); }
+.due { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.card { display: block; margin-top: 2px; font-size: 12px; font-variant-numeric: tabular-nums; }
+.stamp { margin-left: 8px; }
 @media (max-width: 1000px) { .desk { grid-template-columns: 1fr; } .issue { position: static; } }
 </style>
