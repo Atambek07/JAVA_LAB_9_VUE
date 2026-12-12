@@ -29,7 +29,6 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
-import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 import kg.course.library.web.RequestIdFilter;
@@ -110,44 +109,20 @@ public class SecurityConfig {
     }
 
     /**
-     * ЛР 8, задание 5: цепочка веб-интерфейса — всё, что не попало в API-цепочку.
-     * Вход через форму ({@code /login}), аутентификация в HTTP-сессии, CSRF включён
-     * (браузер сам отправляет cookie сессии — без CSRF-токена чужой сайт мог бы выполнить
-     * действие от имени пользователя). Правила доступа повторяют таблицу ЛР 6.
-     * Нет входа — перенаправление на {@code /login}; нет прав — страница ошибки 403.
+     * ЛР 8 (вариант на Vue): всё, что не попало в API-цепочку, — адрес WebSocket {@code /ws}
+     * и служебная страница {@code /error}. Интерфейс — отдельное SPA на Vue: оно ходит в REST API
+     * с JWT в заголовке {@code Authorization}, поэтому здесь нет ни формы входа, ни HTTP-сессии,
+     * ни CSRF (CSRF опасен только при входе по cookie). Рукопожатие {@code /ws} открыто:
+     * пользователь проверяется в кадре STOMP CONNECT по JWT ({@link StompJwtAuthenticationInterceptor}),
+     * права на подписки — в {@link WebSocketSecurityConfig}.
      */
     @Bean
     @Order(2)
-    public SecurityFilterChain webSecurityFilterChain(HttpSecurity http,
-                                                      AuthenticationManager authenticationManager) throws Exception {
-        // После входа возвращаем только на обычные страницы: не на фрагменты HTMX, /ws и /loans/table
-        // (иначе после истечения сессии библиотекарь попал бы на голый фрагмент таблицы).
-        HttpSessionRequestCache requestCache = new HttpSessionRequestCache();
-        requestCache.setRequestMatcher(request -> "GET".equals(request.getMethod())
-                && request.getHeader("HX-Request") == null
-                && !request.getRequestURI().endsWith("/ws")
-                && !request.getRequestURI().endsWith("/loans/table"));
+    public SecurityFilterChain spaSecurityFilterChain(HttpSecurity http) throws Exception {
         http
-                .authenticationManager(authenticationManager)
-                .requestCache(cache -> cache.requestCache(requestCache))
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login", "/error", "/error/**", "/css/**", "/js/**", "/webjars/**",
-                                "/favicon.ico").permitAll()
-                        // формы книг выше правила GET /books/{isbn}: шаблон {isbn} совпал бы и с «new»
-                        .requestMatchers("/books/new", "/books/*/edit").hasAnyRole(LIBRARIAN, ADMIN)
-                        .requestMatchers(HttpMethod.GET, "/", "/books", "/books/{isbn}").permitAll()
-                        .requestMatchers("/books/**").hasAnyRole(LIBRARIAN, ADMIN)
-                        .requestMatchers("/loans/**", "/reports/**").hasAnyRole(LIBRARIAN, ADMIN)
-                        .requestMatchers("/me/**").hasRole("READER")
-                        // остальное, в том числе /ws (ЛР 8, задание 7), — только после входа
-                        .anyRequest().authenticated())
-                .formLogin(form -> form
-                        .loginPage("/login")
-                        .defaultSuccessUrl("/books")
-                        .permitAll())
-                .logout(logout -> logout
-                        .logoutUrl("/logout")
-                        .logoutSuccessUrl("/login?logout"))
+                .csrf(csrf -> csrf.disable())
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(auth -> auth.anyRequest().permitAll())
                 .addFilterAfter(RequestIdFilter.rememberUser(), AnonymousAuthenticationFilter.class);
         return http.build();
     }

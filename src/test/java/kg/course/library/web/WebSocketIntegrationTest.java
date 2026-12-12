@@ -32,7 +32,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /**
  * ЛР 8, задание 7: настоящий STOMP-клиент поверх WebSocket к запущенному Tomcat — как вторая
  * вкладка браузера. Выдача, сделанная в другом месте (REST API), приходит подписчику
- * {@code /topic/loans}; откатившаяся выдача — не приходит; без входа /ws недоступен.
+ * {@code /topic/loans}; откатившаяся выдача — не приходит; без JWT в кадре CONNECT подключиться нельзя.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class WebSocketIntegrationTest {
@@ -68,21 +68,11 @@ class WebSocketIntegrationTest {
         return connect(System.getenv("ADMIN_USERNAME"), System.getenv("ADMIN_PASSWORD"), destination, received);
     }
 
-    /** Подключение с cookie сессии пользователя, вошедшего через форму, и подписка на назначение. */
+    /** Подключение как SPA: JWT из POST /api/auth/login в заголовке Authorization кадра CONNECT. */
     private StompSession connect(String username, String password, String destination,
                                  BlockingQueue<Map<String, Object>> received) throws Exception {
-        BrowserSession browser = new BrowserSession(port);
-        browser.login(username, password);
-        WebSocketHttpHeaders handshake = new WebSocketHttpHeaders();
-        handshake.add(HttpHeaders.COOKIE, browser.cookieHeader());
-        // @EnableWebSocketSecurity: CSRF-токен сессии в кадре CONNECT (браузер берёт его из <meta>)
-        StompHeaders connectHeaders = new StompHeaders();
-        connectHeaders.add("X-CSRF-TOKEN", BrowserSession.csrfFromMeta(browser.get("/books").body()));
-
-        StompSession session = stompClient()
-                .connectAsync(java.net.URI.create("ws://localhost:" + port + "/ws"), handshake, connectHeaders,
-                        new StompSessionHandlerAdapter() { })
-                .get(5, TimeUnit.SECONDS);
+        String token = login(RestClient.create("http://localhost:" + port), username, password);
+        StompSession session = connectWithToken(token);
         session.subscribe(destination, new StompFrameHandler() {
             @Override
             public Type getPayloadType(StompHeaders headers) {
@@ -100,11 +90,28 @@ class WebSocketIntegrationTest {
     }
 
     private String adminToken(RestClient http) {
+        return login(http, System.getenv("ADMIN_USERNAME"), System.getenv("ADMIN_PASSWORD"));
+    }
+
+    private String login(RestClient http, String username, String password) {
         String body = http.post().uri("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
-                .body("{\"username\":\"%s\",\"password\":\"%s\"}".formatted(
-                        System.getenv("ADMIN_USERNAME"), System.getenv("ADMIN_PASSWORD")))
+                .body("{\"username\":\"%s\",\"password\":\"%s\"}".formatted(username, password))
                 .retrieve().body(String.class);
         return JsonPath.read(body, "$.accessToken");
+    }
+
+    /** STOMP CONNECT с заголовком Authorization (null — без заголовка); браузер с другого origin — как Vite. */
+    private StompSession connectWithToken(String token) throws Exception {
+        WebSocketHttpHeaders handshake = new WebSocketHttpHeaders();
+        handshake.setOrigin("http://localhost:5173");
+        StompHeaders connectHeaders = new StompHeaders();
+        if (token != null) {
+            connectHeaders.add(HttpHeaders.AUTHORIZATION, "Bearer " + token);
+        }
+        return stompClient()
+                .connectAsync(java.net.URI.create("ws://localhost:" + port + "/ws"), handshake, connectHeaders,
+                        new StompSessionHandlerAdapter() { })
+                .get(5, TimeUnit.SECONDS);
     }
 
     @Test
@@ -193,10 +200,28 @@ class WebSocketIntegrationTest {
         assertThat(received.poll(2, TimeUnit.SECONDS)).isNull();
     }
 
+    /** Без токена CONNECT отклоняется правилом nullDestMatcher().authenticated(). */
     @Test
-    void anonymousHandshake_rejected() {
+    void connectWithoutToken_rejected() {
+        assertThatThrownBy(() -> connectWithToken(null)).isInstanceOf(ExecutionException.class);
+    }
+
+    /** Чужая подпись — тот же отказ, что 401 в REST API. */
+    @Test
+    void connectWithForgedToken_rejected() {
+        String forged = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbiIsInJvbGVzIjpbIkFETUlOIl19."
+                + "c2lnbmF0dXJlLW9mLWFub3RoZXIta2V5LTEyMzQ1Njc4OTA";
+        assertThatThrownBy(() -> connectWithToken(forged)).isInstanceOf(ExecutionException.class);
+    }
+
+    /** Рукопожатие с адреса не из app.web.allowed-origins отклоняется. */
+    @Test
+    void handshakeFromForeignOrigin_rejected() {
+        WebSocketHttpHeaders handshake = new WebSocketHttpHeaders();
+        handshake.setOrigin("http://evil.example");
         assertThatThrownBy(() -> stompClient()
-                .connectAsync("ws://localhost:" + port + "/ws", new StompSessionHandlerAdapter() { })
+                .connectAsync(java.net.URI.create("ws://localhost:" + port + "/ws"), handshake, new StompHeaders(),
+                        new StompSessionHandlerAdapter() { })
                 .get(5, TimeUnit.SECONDS))
                 .isInstanceOf(ExecutionException.class);
     }
