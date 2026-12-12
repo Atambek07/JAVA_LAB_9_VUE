@@ -10,7 +10,9 @@ import java.time.LocalDate;
 public record LoanResponse(
         long id,
         String isbn,
+        String title,
         String cardNumber,
+        String readerName,
         LocalDate issuedOn,
         LocalDate dueOn,
         LocalDate returnedOn,
@@ -27,7 +29,9 @@ public record LoanResponse(
         return new LoanResponse(
                 loan.getId(),
                 loan.getBook().getIsbn().value(),
+                loan.getBook().getTitle(),
                 loan.getReader().getCardNumber(),
+                loan.getReader().getFullName(),
                 loan.getIssuedOn(),
                 loan.getDueOn(),
                 loan.getReturnedOn(),
