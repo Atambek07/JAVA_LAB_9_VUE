@@ -104,6 +104,23 @@ public class BookController {
     }
 
     /** Книга по ISBN. */
+    /**
+     * Каталог для веб-интерфейса (вариант на Vue): {@code title} и {@code author} — части названия
+     * и имени автора без учёта регистра («блох» найдёт «Джошуа Блох»). Отдельный адрес, потому что
+     * {@code /search} по контракту ЛР 5 ищет автора по точному имени — его поведение не меняется.
+     */
+    @GetMapping("/catalog")
+    @Operation(summary = "Каталог для веб-интерфейса",
+            description = "title, author — фрагменты названия и имени автора без учёта регистра + пагинация (page, size, sort)")
+    public PageResponse<BookResponse> catalog(@RequestParam(required = false) String title,
+                                              @RequestParam(required = false) String author,
+                                              @PageableDefault(size = 10) Pageable pageable) {
+        validatePageable(pageable);
+        Page<Book> page = library.searchCatalog(title, author, pageable);
+        return PageResponse.from(page.map(book ->
+                BookResponse.from(book, library.availableCopies(book.getIsbn()))));
+    }
+
     @GetMapping("/{isbn}")
     @Operation(summary = "Книга по ISBN")
     public BookResponse findByIsbn(@PathVariable String isbn) {

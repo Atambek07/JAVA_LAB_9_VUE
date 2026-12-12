@@ -8,7 +8,7 @@ export const api = {
   logout: () => http.post('/api/auth/logout', undefined, { noRefresh: true }),
 
   searchBooks: ({ title, author, page = 0, size = 10 }) =>
-    http.get(`/api/books/search${query({ title, author, page, size, sort: 'title' })}`),
+    http.get(`/api/books/catalog${query({ title, author, page, size, sort: 'title' })}`),
   book: (isbn) => http.get(`/api/books/${encodeURIComponent(isbn)}`),
   bookDetails: (isbn) => http.get(`/api/books/${encodeURIComponent(isbn)}/details`),
   coverUrl: (isbn, small = false) => `/api/books/${encodeURIComponent(isbn)}/cover${small ? '?size=small' : ''}`,

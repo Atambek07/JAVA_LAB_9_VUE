@@ -508,4 +508,26 @@ class LibraryApiIntegrationTest {
                 "SELECT COUNT(*) FROM loans WHERE card_number = ? AND returned_on IS NULL",
                 Long.class, cardNumber);
     }
+
+    /** Вариант на Vue: каталог ищет по части имени автора без учёта регистра; /search ЛР 5 — по точному имени. */
+    @Test
+    void catalog_findsByAuthorFragment_caseInsensitive_searchStaysExact() throws Exception {
+        mockMvc.perform(post("/api/books").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"isbn\": \"978-5-4461-0914-9\", \"title\": \"Java. Эффективное программирование\","
+                                + " \"authors\": [\"Джошуа Блох\"], \"year\": 2019, \"copies\": 2}"))
+                .andExpect(status().isCreated());
+        createBook("978-5-17-090630-2", "Война и мир").andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/books/catalog").param("author", "БЛОХ"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1)))
+                .andExpect(jsonPath("$.content[0].title").value("Java. Эффективное программирование"))
+                .andExpect(jsonPath("$.size").value(10));
+        mockMvc.perform(get("/api/books/catalog").param("title", "ЭФФЕКТИВНОЕ").param("author", "блох"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(1)));
+        mockMvc.perform(get("/api/books/search").param("author", "блох"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(0)));
+    }
 }
