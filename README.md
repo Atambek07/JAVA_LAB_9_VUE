@@ -751,6 +751,7 @@ docker compose exec -T app wget -qO- localhost:9091/actuator/prometheus | grep '
 | [`docs/lab9/LAB9_DEFENSE.md`](docs/lab9/LAB9_DEFENSE.md) | **как защитить ЛР 9**: теория с нуля, как работает каждое задание по шагам, план показа, вопросы преподавателя с ответами |
 | [`docs/lab9/LAB9_COMPLETE_GUIDE.md`](docs/lab9/LAB9_COMPLETE_GUIDE.md) | полное руководство ЛР 9: по главе на задание, решения, замеры, тесты |
 | [`docs/lab9/API_EXAMPLES.md`](docs/lab9/API_EXAMPLES.md) | все эндпоинты, Actuator, журнал и веб-страницы с реальными ответами |
+| [`docs/lab9-vue/00_ОГЛАВЛЕНИЕ.md`](docs/lab9-vue/00_ОГЛАВЛЕНИЕ.md) | **начать отсюда**: по файлу на каждую тему — запуск, архитектура, каждое задание отдельно со схемами, Prometheus и Grafana, фронтенд в Docker, ответы на контрольные вопросы, как объяснить |
 | [`docs/lab9-vue/12_ФРОНТЕНД_В_DOCKER.md`](docs/lab9-vue/12_ФРОНТЕНД_В_DOCKER.md) | **фронтенд в Docker**: образ Node → nginx, конфиг nginx построчно, WebSocket за прокси, вопросы на защите |
 | [`docs/lab9-vue/LAB10_AGENT_HANDOFF.md`](docs/lab9-vue/LAB10_AGENT_HANDOFF.md) | передача варианта на Vue в ЛР 10 |
 | [`docs/lab8-vue/VUE_GUIDE.md`](docs/lab8-vue/VUE_GUIDE.md) | Vue с нуля на этом проекте: компоненты, реактивность, роутер, Pinia, JWT, STOMP |
