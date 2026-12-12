@@ -10,3 +10,5 @@ docs/
 monitoring/
 *.log
 .~lock.*
+# фронтенд собирается своим Dockerfile (frontend/), бэкенду не нужен
+frontend/

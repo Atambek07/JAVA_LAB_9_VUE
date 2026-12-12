@@ -1,9 +1,9 @@
-# ЛР 9: приложение + PostgreSQL + Prometheus + Grafana в Docker Compose.
+# ЛР 9 (вариант на Vue): фронтенд (nginx) + приложение + PostgreSQL + Prometheus + Grafana в Docker Compose.
 # Первый запуск:  cp .env.example .env   # заполнить значения
 #                 docker compose up --build
 # Только БД (для mvn spring-boot:run на хосте): docker compose up -d db
 # Своё имя проекта: тома library-lab9_* не пересекаются с томами ЛР 4–8 (там проект «library»)
-name: library-lab9
+name: library-lab9-vue
 
 services:
   db:
@@ -30,7 +30,7 @@ services:
   # ЛР 9, задание 2: приложение собирается из Dockerfile проекта
   app:
     build: .
-    image: library-app:latest
+    image: library-lab9-vue-app:latest
     restart: unless-stopped
     # переменные окружения приложения (секреты) — из .env; файл обязателен
     env_file:
@@ -42,6 +42,8 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-library}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-library}
       APP_STORAGE_DIR: /app/storage
+      # браузер открывает WebSocket со страницы nginx — этот адрес бэкенд должен разрешить
+      APP_WEB_ALLOWED_ORIGINS: ${APP_WEB_ALLOWED_ORIGINS:-http://localhost:8081,http://127.0.0.1:8081}
     ports:
       - "${APP_PORT:-8080}:8080"
     volumes:
@@ -62,6 +64,22 @@ services:
       timeout: 5s
       retries: 5
       start_period: 60s
+
+  # ЛР 9 (вариант на Vue): фронтенд — SPA на Vue в nginx; /api и /ws nginx пересылает в app
+  web:
+    build: ./frontend
+    image: library-lab9-vue-web:latest
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8081}:8080"
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8080/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   # ЛР 9, доп. задание: Prometheus собирает метрики приложения каждые 15 с (monitoring/prometheus.yml)
   # с порта управления app:9091, который на хост не публикуется
