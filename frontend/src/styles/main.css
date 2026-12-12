@@ -1,0 +1,203 @@
+/* ===== Токены ===== */
+:root {
+  --ink: #1b2a4a;          /* чернила: шапка, основной текст */
+  --ink-soft: #4a5876;     /* второстепенный текст */
+  --paper: #f6f7fa;        /* фон страницы — холодная бумага */
+  --shelf: #e4e9f2;        /* поверхности, полосы таблиц */
+  --card: #ffffff;
+  --line: #d3dae6;
+  --spine: #2e7d5b;        /* книга свободна */
+  --spine-tint: #e3f1ea;
+  --stamp: #c8342b;        /* просрочка, удаление */
+  --stamp-tint: #fbe9e7;
+  --brass: #b8862b;        /* акцент: активная навигация, фокус */
+  --brass-tint: #f6ecd8;
+
+  --font-display: 'Unbounded', 'Golos Text', system-ui, sans-serif;
+  --font-body: 'Golos Text', system-ui, sans-serif;
+
+  --radius-s: 6px;
+  --radius-m: 12px;
+  --shadow: 0 1px 0 rgba(27, 42, 74, 0.06), 0 8px 24px -12px rgba(27, 42, 74, 0.25);
+
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 16px; }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+h1 { font-size: clamp(1.9rem, 4vw, 2.75rem); }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.05rem; }
+
+p { margin: 0; }
+a { color: inherit; }
+
+:focus-visible {
+  outline: 3px solid var(--brass);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ===== Каркас ===== */
+.page {
+  width: min(1180px, 100% - 2.5rem);
+  margin: 0 auto;
+  padding: 2.5rem 0 4rem;
+}
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 2rem;
+}
+.lead { color: var(--ink-soft); max-width: 60ch; margin-top: 0.5rem; }
+.muted { color: var(--ink-soft); }
+
+/* ===== Кнопки ===== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.1rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font: 500 0.95rem var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, transform 0.1s;
+}
+.btn:hover { background: #26395f; }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.55; cursor: progress; }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn.ghost:hover { background: var(--shelf); }
+.btn.danger { background: transparent; border-color: var(--stamp); color: var(--stamp); }
+.btn.danger:hover { background: var(--stamp-tint); }
+.btn.small { padding: 0.35rem 0.8rem; font-size: 0.85rem; }
+
+/* ===== Поля ===== */
+.field { display: grid; gap: 0.35rem; }
+.field > span { font-weight: 500; font-size: 0.9rem; }
+.input {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--card);
+  font: 1rem var(--font-body);
+  color: var(--ink);
+}
+.input:focus { outline: none; border-color: var(--brass); box-shadow: 0 0 0 3px var(--brass-tint); }
+.input[aria-invalid='true'] { border-color: var(--stamp); }
+.input[readonly] { background: var(--shelf); color: var(--ink-soft); }
+.field-error { color: var(--stamp); font-size: 0.85rem; }
+
+.alert {
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-s);
+  border-left: 4px solid;
+}
+.alert.error { background: var(--stamp-tint); border-color: var(--stamp); }
+.alert.success { background: var(--spine-tint); border-color: var(--spine); }
+.alert.info { background: var(--brass-tint); border-color: var(--brass); }
+.alert .btn { margin-top: 0.6rem; }
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  padding: 1.5rem;
+}
+
+/* ===== Таблица-полка ===== */
+.shelf { width: 100%; border-collapse: collapse; }
+.shelf th {
+  text-align: left;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  padding: 0 0.9rem 0.6rem;
+  border-bottom: 2px solid var(--ink);
+}
+.shelf td { padding: 0.85rem 0.9rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.shelf tbody tr { transition: background 0.2s; }
+.shelf tbody tr:hover { background: rgba(228, 233, 242, 0.55); }
+.shelf .num { text-align: right; font-variant-numeric: tabular-nums; }
+.shelf .actions { text-align: right; white-space: nowrap; }
+.shelf .actions .btn + .btn { margin-left: 0.4rem; }
+.table-wrap { overflow-x: auto; }
+
+/* наличие экземпляров: точка на каждый экземпляр */
+.copies { display: inline-flex; align-items: center; gap: 0.6rem; }
+.copies-dots { display: inline-flex; gap: 3px; }
+.copies-dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--spine); }
+.copies-dots i.free { background: var(--spine); }
+.copies.none .copies-dots i { border-color: var(--line); }
+.copies-text { font-size: 0.85rem; color: var(--ink-soft); white-space: nowrap; }
+
+/* штамп просрочки */
+.stamp {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border: 2px solid var(--stamp);
+  border-radius: 4px;
+  color: var(--stamp);
+  font: 700 0.72rem var(--font-display);
+  letter-spacing: 0.08em;
+  transform: rotate(-4deg);
+  mix-blend-mode: multiply;
+}
+
+/* подсветка строки, пришедшей по WebSocket: показывает, что изменилось */
+@keyframes arrived { from { background: var(--brass-tint); } to { background: transparent; } }
+.arrived { animation: arrived 2.4s ease-out; }
+
+/* строка исчезает после удаления/возврата */
+.row-leave-active { transition: opacity 0.3s, transform 0.3s; }
+.row-leave-to { opacity: 0; transform: translateX(24px); }
+
+.empty {
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--ink-soft);
+}
+.empty h3 { color: var(--ink); margin-bottom: 0.4rem; }
+
+/* ===== Пагинация ===== */
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.5rem; }
+.pager span { color: var(--ink-soft); font-size: 0.9rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@media (max-width: 720px) {
+  .page { padding-top: 1.5rem; }
+  .shelf .hide-sm { display: none; }
+}
